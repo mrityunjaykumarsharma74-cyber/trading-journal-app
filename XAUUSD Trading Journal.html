@@ -1,0 +1,736 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>XAUUSD Trading Journal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+/* Layout: one centred column, sticky-free header, tab strip, then a single view at a time (dashboard, journal, log, calculator, setup). */
+:root{
+  --bg:#F0F1F4; --surface:#FFFFFF; --surface2:#E8EAEF; --line:#D6D9E0;
+  --fg:#14171C; --muted:#586070;
+  --accent:#8A5E0C; --accent-fg:#FFFFFF; --accent-soft:#F1E4C6;
+  --win:#0B7A47; --win-soft:#D6EEE2; --loss:#B42318; --loss-soft:#F7DAD6;
+  --font-display:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,'SF Mono',Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1115; --surface:#161A20; --surface2:#1F242C; --line:#2A303A;
+    --fg:#E8EAEE; --muted:#97A0AF;
+    --accent:#E2B24C; --accent-fg:#1A1405; --accent-soft:#2C2310;
+    --win:#3DD28D; --win-soft:#12301F; --loss:#FF7A6E; --loss-soft:#3A1A17;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1115; --surface:#161A20; --surface2:#1F242C; --line:#2A303A;
+  --fg:#E8EAEE; --muted:#97A0AF;
+  --accent:#E2B24C; --accent-fg:#1A1405; --accent-soft:#2C2310;
+  --win:#3DD28D; --win-soft:#12301F; --loss:#FF7A6E; --loss-soft:#3A1A17;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg);}
+body{font-family:var(--font-body);font-size:14px;line-height:1.5;margin:0;}
+*{box-sizing:border-box;}
+button,input,select,textarea{font:inherit;color:inherit;}
+.wrap{max-width:1100px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px;}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance;}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+.muted{color:var(--muted);}
+.pos{color:var(--win);} .neg{color:var(--loss);}
+.eyebrow{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.01em;}
+.brand small{display:block;color:var(--muted);font-size:12px;}
+.bal{text-align:right;}
+.bal .v{font-family:var(--font-mono);font-size:20px;font-weight:500;}
+
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{display:flex;align-items:center;gap:7px;padding:10px 12px;border:0;background:none;color:var(--muted);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px;font-weight:500;}
+.tab:hover{color:var(--fg);}
+.tab[aria-current="page"]{color:var(--fg);border-bottom-color:var(--accent);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px;}
+
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0;}
+.tile .v{font-family:var(--font-mono);font-size:22px;font-weight:500;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.tile .s{font-size:12px;color:var(--muted);margin-top:2px;}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0;}
+.panel h2{font-size:16px;font-weight:600;margin-bottom:2px;}
+.panel .sub{color:var(--muted);font-size:12.5px;margin-bottom:12px;}
+.stat{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);}
+.stat:last-child{border-bottom:0;}
+.stat span:first-child{color:var(--muted);}
+.stat span:last-child{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;}
+
+.lbl{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:4px;}
+.inp{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--fg);min-width:0;}
+.inp:focus{border-color:var(--accent);}
+textarea.inp{resize:vertical;min-height:72px;}
+.hint{font-size:11.5px;color:var(--muted);margin-top:3px;}
+@media (max-width:640px){.inp{font-size:16px;}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:500;}
+.btn:hover{background:var(--surface2);}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);}
+.btn.primary:hover{filter:brightness(1.08);}
+.btn.danger{color:var(--loss);border-color:var(--loss);}
+.btn.sm{padding:5px 9px;font-size:12.5px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.icon-btn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:0;background:none;color:var(--muted);cursor:pointer;}
+.icon-btn:hover{background:var(--surface2);color:var(--fg);}
+
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.seg button{display:flex;align-items:center;justify-content:center;gap:6px;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;color:var(--muted);}
+.seg button.on.buy{background:var(--win-soft);border-color:var(--win);color:var(--win);}
+.seg button.on.sell{background:var(--loss-soft);border-color:var(--loss);color:var(--loss);}
+
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap;}
+.pill.win{background:var(--win-soft);color:var(--win);}
+.pill.loss{background:var(--loss-soft);color:var(--loss);}
+.pill.open{background:var(--accent-soft);color:var(--accent);}
+.pill.tag{background:var(--surface2);color:var(--muted);font-weight:500;}
+
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface);}
+.tbl{width:100%;border-collapse:collapse;min-width:860px;}
+.tbl th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap;}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:middle;}
+.tbl tr:last-child td{border-bottom:0;}
+.tbl .r{text-align:right;}
+.tbl td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;text-align:right;}
+.tbl th.r{text-align:right;}
+
+.bars .row{display:grid;grid-template-columns:96px 1fr 84px;gap:10px;align-items:center;padding:6px 0;}
+.bars .track{height:10px;background:var(--surface2);border-radius:5px;overflow:hidden;}
+.bars .fill{height:100%;border-radius:5px;}
+.bars .fill.p{background:var(--win);} .bars .fill.n{background:var(--loss);}
+.bars .val{font-family:var(--font-mono);font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums;}
+.bars .cnt{font-size:11px;color:var(--muted);}
+
+.eq-line{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.eq-area{fill:var(--accent);opacity:.13;}
+.eq-grid{stroke:var(--line);stroke-width:1;}
+.eq-ax{fill:var(--muted);font-size:11px;font-family:var(--font-mono);}
+.eq-dot{fill:var(--accent);stroke:var(--surface);stroke-width:2;}
+.eq-base{stroke:var(--muted);stroke-width:1;stroke-dasharray:4 4;opacity:.6;}
+
+.banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--accent-soft);color:var(--fg);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;margin-bottom:16px;}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;font-weight:500;z-index:20;max-width:90vw;}
+.empty{text-align:center;padding:36px 16px;color:var(--muted);}
+.err{color:var(--loss);font-size:12.5px;margin-top:6px;}
+.preview{background:var(--surface2);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;}
+.preview .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.preview .v{font-family:var(--font-mono);font-weight:500;}
+@media (prefers-reduced-motion:no-preference){.tab,.btn{transition:background .15s,color .15s,filter .15s;}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+
+<div id="root" class="wrap"></div>
+
+<script>
+const { useState, useMemo, useEffect, useRef } = React;
+const html = htm.bind(React.createElement);
+
+/* ---------- constants ---------- */
+const KEY = 'xau-journal-v1';
+const DEFAULTS = { balance: 10000, pipSize: 0.1, contract: 100, riskPct: 1, leverage: 100 };
+const SESSIONS = ['Asia', 'London', 'Overlap', 'New York'];
+const SETUPS = ['Breakout retest', 'Trend pullback', 'Range fade', 'Asia sweep', 'NY reversal', 'News spike'];
+const MOODS = ['Disciplined', 'Calm', 'Rushed', 'FOMO', 'Revenge'];
+const TABS = [
+  ['dashboard', 'Dashboard', 'dash'],
+  ['journal', 'Journal', 'book'],
+  ['log', 'Log trade', 'plus'],
+  ['calculator', 'Calculator', 'calc'],
+  ['setup', 'Setup & data', 'sliders']
+];
+
+/* ---------- icons (Lucide paths, inlined) ---------- */
+const ICONS = {
+  dash: [['rect',{x:3,y:3,width:7,height:9,rx:1}],['rect',{x:14,y:3,width:7,height:5,rx:1}],['rect',{x:14,y:12,width:7,height:9,rx:1}],['rect',{x:3,y:16,width:7,height:5,rx:1}]],
+  book: [['path',{d:'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'}],['path',{d:'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'}]],
+  plus: [['path',{d:'M5 12h14'}],['path',{d:'M12 5v14'}]],
+  calc: [['rect',{x:4,y:2,width:16,height:20,rx:2}],['line',{x1:8,x2:16,y1:6,y2:6}],['line',{x1:16,x2:16,y1:14,y2:18}],['path',{d:'M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01'}]],
+  sliders: [['line',{x1:21,x2:14,y1:4,y2:4}],['line',{x1:10,x2:3,y1:4,y2:4}],['line',{x1:21,x2:12,y1:12,y2:12}],['line',{x1:8,x2:3,y1:12,y2:12}],['line',{x1:21,x2:16,y1:20,y2:20}],['line',{x1:12,x2:3,y1:20,y2:20}],['line',{x1:14,x2:14,y1:2,y2:6}],['line',{x1:8,x2:8,y1:10,y2:14}],['line',{x1:16,x2:16,y1:18,y2:22}]],
+  trash: [['path',{d:'M3 6h18'}],['path',{d:'M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6'}],['path',{d:'M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2'}],['line',{x1:10,x2:10,y1:11,y2:17}],['line',{x1:14,x2:14,y1:11,y2:17}]],
+  pencil: [['path',{d:'M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'}],['path',{d:'m15 5 4 4'}]],
+  copy: [['rect',{width:14,height:14,x:8,y:8,rx:2}],['path',{d:'M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'}]],
+  up: [['path',{d:'M7 7h10v10'}],['path',{d:'M7 17 17 7'}]],
+  down: [['path',{d:'M7 7l10 10'}],['path',{d:'M17 7v10H7'}]],
+  trend: [['polyline',{points:'22 7 13.5 15.5 8.5 10.5 2 17'}],['polyline',{points:'16 7 22 7 22 13'}]],
+  check: [['polyline',{points:'20 6 9 17 4 12'}]],
+  x: [['path',{d:'M18 6 6 18'}],['path',{d:'m6 6 12 12'}]],
+  download: [['path',{d:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'}],['polyline',{points:'7 10 12 15 17 10'}],['line',{x1:12,x2:12,y1:15,y2:3}]],
+  upload: [['path',{d:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'}],['polyline',{points:'17 8 12 3 7 8'}],['line',{x1:12,x2:12,y1:3,y2:15}]]
+};
+function Icon({ n, size = 16 }) {
+  return React.createElement('svg', { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, style: { flex: 'none' } },
+    ...ICONS[n].map((e, i) => React.createElement(e[0], { ...e[1], key: i })));
+}
+
+/* ---------- helpers ---------- */
+const num = (v) => { if (v === '' || v == null) return null; const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
+const money = (n, sign) => {
+  if (n == null || !Number.isFinite(n)) return '—';
+  const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (n < 0 ? '-$' : (sign && n > 0 ? '+$' : '$')) + s;
+};
+const fx = (n, d = 2) => (n == null || !Number.isFinite(n)) ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+const sgn = (n) => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
+const pad = (n) => String(n).padStart(2, '0');
+const toLocalInput = (iso) => { const d = new Date(iso); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+const fmtDate = (iso) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtDay = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
+
+/* Sessions by UTC hour: Asia 21-07, London 07-12, Overlap 12-16, New York 16-21 */
+function sessionOf(iso) {
+  const h = new Date(iso).getUTCHours();
+  if (h >= 7 && h < 12) return 'London';
+  if (h >= 12 && h < 16) return 'Overlap';
+  if (h >= 16 && h < 21) return 'New York';
+  return 'Asia';
+}
+
+/* One XAUUSD trade: 1 lot = contract oz (default 100), pip = pipSize dollars (default 0.10) */
+function calc(t, s) {
+  const mul = t.dir === 'buy' ? 1 : -1;
+  const risk = t.sl != null ? Math.abs(t.entry - t.sl) : null;
+  const plannedRR = (t.sl != null && t.tp != null && risk > 0) ? Math.abs(t.tp - t.entry) / risk : null;
+  const riskUsd = risk != null ? risk * t.lots * s.contract : null;
+  if (t.exit == null) return { open: true, risk, plannedRR, riskUsd };
+  const move = (t.exit - t.entry) * mul;
+  const gross = move * t.lots * s.contract;
+  const net = gross - (t.fees || 0);
+  return { open: false, move, pips: move / s.pipSize, gross, net, r: risk > 0 ? move / risk : null, risk, plannedRR, riskUsd };
+}
+
+function computeStats(trades, s) {
+  const closed = trades.filter(t => t.exit != null).map(t => ({ t, c: calc(t, s) }))
+    .sort((a, b) => new Date(a.t.openedAt) - new Date(b.t.openedAt));
+  const wins = closed.filter(x => x.c.net > 0), losses = closed.filter(x => x.c.net < 0);
+  const sum = (arr, f) => arr.reduce((a, x) => a + f(x), 0);
+  const net = sum(closed, x => x.c.net);
+  const gw = sum(wins, x => x.c.net), gl = Math.abs(sum(losses, x => x.c.net));
+  const rs = closed.filter(x => x.c.r != null);
+  const equity = [{ v: s.balance, label: 'Start', n: 0 }];
+  let eq = s.balance, peak = s.balance, maxDD = 0, maxDDPct = 0;
+  let best = 0, worst = 0, curW = 0, curL = 0, bestW = 0, bestL = 0;
+  closed.forEach((x, i) => {
+    eq += x.c.net;
+    equity.push({ v: eq, label: fmtDate(x.t.openedAt), n: i + 1 });
+    if (eq > peak) peak = eq;
+    const dd = peak - eq;
+    if (dd > maxDD) { maxDD = dd; maxDDPct = peak > 0 ? dd / peak * 100 : 0; }
+    if (x.c.net > 0) { curW++; curL = 0; } else if (x.c.net < 0) { curL++; curW = 0; } else { curW = 0; curL = 0; }
+    bestW = Math.max(bestW, curW); bestL = Math.max(bestL, curL);
+  });
+  if (closed.length) { best = Math.max(...closed.map(x => x.c.net)); worst = Math.min(...closed.map(x => x.c.net)); }
+  const group = (keyFn, order) => {
+    const m = {};
+    closed.forEach(x => { const k = keyFn(x.t); (m[k] = m[k] || { net: 0, n: 0, w: 0 }); m[k].net += x.c.net; m[k].n++; if (x.c.net > 0) m[k].w++; });
+    return order.map(k => ({ label: k, ...(m[k] || { net: 0, n: 0, w: 0 }) }));
+  };
+  return {
+    closed, n: closed.length, open: trades.length - closed.length, net, balance: s.balance + net,
+    winRate: closed.length ? wins.length / closed.length * 100 : null,
+    pf: gl > 0 ? gw / gl : (gw > 0 ? Infinity : null),
+    avgWin: wins.length ? gw / wins.length : null,
+    avgLoss: losses.length ? -gl / losses.length : null,
+    expectancy: closed.length ? net / closed.length : null,
+    avgR: rs.length ? sum(rs, x => x.c.r) / rs.length : null,
+    pips: sum(closed, x => x.c.pips),
+    maxDD, maxDDPct, best, worst, bestW, bestL, equity,
+    bySession: group(t => t.session, SESSIONS),
+    byDay: group(t => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(t.openedAt).getDay()], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'])
+  };
+}
+
+/* ---------- storage + example data ---------- */
+function seed() {
+  const rows = [
+    ['2026-11-02T08:15:00Z','buy',4012.50,4004.00,4030.00,4029.20,0.30,2.1,'Breakout retest','Disciplined'],
+    ['2026-11-03T13:40:00Z','sell',4041.80,4049.00,4025.00,4048.60,0.30,2.1,'Range fade','Rushed'],
+    ['2026-11-05T02:30:00Z','buy',4021.00,4015.50,4035.00,4033.10,0.40,2.8,'Asia sweep','Calm'],
+    ['2026-11-06T15:05:00Z','sell',4058.30,4066.00,4040.00,4041.50,0.30,2.1,'NY reversal','Disciplined'],
+    ['2026-11-10T09:20:00Z','buy',4070.40,4062.40,4090.00,4062.40,0.35,2.4,'Trend pullback','Calm'],
+    ['2026-11-12T14:10:00Z','buy',4066.00,4058.00,4086.00,4085.30,0.35,2.4,'Trend pullback','Disciplined'],
+    ['2026-11-13T18:25:00Z','sell',4102.50,4109.50,4085.00,4108.90,0.30,2.1,'News spike','FOMO'],
+    ['2026-11-17T07:45:00Z','buy',4095.20,4088.20,4112.00,4111.00,0.40,2.8,'Breakout retest','Disciplined'],
+    ['2026-11-19T12:30:00Z','sell',4128.00,4135.00,4112.00,4113.50,0.40,2.8,'Range fade','Calm'],
+    ['2026-11-20T16:50:00Z','buy',4119.00,4112.50,4135.00,4112.50,0.40,2.8,'NY reversal','Rushed'],
+    ['2026-11-24T03:10:00Z','sell',4141.20,4147.20,4129.00,4130.90,0.35,2.4,'Asia sweep','Calm'],
+    ['2026-11-26T13:15:00Z','buy',4125.50,4118.50,4146.00,4145.20,0.40,2.8,'Trend pullback','Disciplined'],
+    ['2026-11-28T09:00:00Z','sell',4160.00,4166.50,4146.00,4166.50,0.35,2.4,'Range fade','Revenge'],
+    ['2026-12-01T08:35:00Z','buy',4148.00,4140.50,4170.00,4168.80,0.40,2.8,'Breakout retest','Disciplined'],
+    ['2026-12-03T15:20:00Z','sell',4182.40,4189.40,4166.00,4167.90,0.35,2.4,'NY reversal','Calm'],
+    ['2026-12-04T19:05:00Z','buy',4171.00,4164.50,4190.00,4164.50,0.40,2.8,'News spike','FOMO'],
+    ['2026-12-07T09:10:00Z','buy',4176.20,4169.20,4195.00,null,0.30,0,'Trend pullback','Calm']
+  ];
+  return rows.map((r, i) => ({
+    id: 's' + i, sample: true, openedAt: r[0], dir: r[1], session: sessionOf(r[0]),
+    entry: r[2], sl: r[3], tp: r[4], exit: r[5], lots: r[6], fees: r[7], setup: r[8], mood: r[9], notes: ''
+  }));
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && Array.isArray(d.trades)) return { trades: d.trades, settings: { ...DEFAULTS, ...(d.settings || {}) } };
+    }
+  } catch (e) {}
+  return { trades: seed(), settings: { ...DEFAULTS } };
+}
+
+/* ---------- small components ---------- */
+function Field({ label, id, hint, children }) {
+  return html`<div class="min-w-0"><label class="lbl" for=${id}>${label}</label>${children}${hint && html`<div class="hint">${hint}</div>`}</div>`;
+}
+function Tile({ k, v, s, tone }) {
+  return html`<div class="tile"><div class="eyebrow">${k}</div><div class=${'v ' + (tone || '')}>${v}</div>${s && html`<div class="s">${s}</div>`}</div>`;
+}
+function StatRow({ k, v, tone }) {
+  return html`<div class="stat"><span>${k}</span><span class=${tone || ''}>${v}</span></div>`;
+}
+function Bars({ rows }) {
+  const max = Math.max(1, ...rows.map(r => Math.abs(r.net)));
+  return html`<div class="bars">${rows.map(r => html`
+    <div class="row" key=${r.label}>
+      <div>${r.label}<div class="cnt">${r.n} ${r.n === 1 ? 'trade' : 'trades'}${r.n ? ' · ' + Math.round(r.w / r.n * 100) + '% won' : ''}</div></div>
+      <div class="track"><div class=${'fill ' + (r.net >= 0 ? 'p' : 'n')} style=${{ width: (Math.abs(r.net) / max * 100) + '%' }}></div></div>
+      <div class=${'val ' + sgn(r.net)}>${r.n ? money(r.net, true) : '—'}</div>
+    </div>`)}</div>`;
+}
+
+function EquityChart({ points }) {
+  const [hi, setHi] = useState(null);
+  const ref = useRef(null);
+  const W = 640, H = 260, L = 58, R = 18, T = 16, B = 30;
+  if (points.length < 2) return html`<div class="empty">Log a closed trade to see your equity curve.</div>`;
+  const vals = points.map(p => p.v);
+  let lo = Math.min(...vals), hiV = Math.max(...vals);
+  if (hiV - lo < 1) { hiV += 1; lo -= 1; }
+  const padV = (hiV - lo) * 0.08; lo -= padV; hiV += padV;
+  const xs = (i) => L + (i / (points.length - 1)) * (W - L - R);
+  const ys = (v) => T + (1 - (v - lo) / (hiV - lo)) * (H - T - B);
+  const line = points.map((p, i) => (i ? 'L' : 'M') + xs(i).toFixed(1) + ' ' + ys(p.v).toFixed(1)).join(' ');
+  const area = line + ' L' + xs(points.length - 1).toFixed(1) + ' ' + (H - B) + ' L' + xs(0).toFixed(1) + ' ' + (H - B) + ' Z';
+  const ticks = [0, 1, 2, 3].map(i => lo + (hiV - lo) * (i / 3));
+  const onMove = (e) => {
+    const r = ref.current.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width * W;
+    const i = Math.round((x - L) / (W - L - R) * (points.length - 1));
+    setHi(Math.max(0, Math.min(points.length - 1, i)));
+  };
+  const cur = points[hi == null ? points.length - 1 : hi];
+  const ci = hi == null ? points.length - 1 : hi;
+  return html`<div>
+    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+      <div class="mono" style=${{ fontSize: '18px' }}>${money(cur.v)}</div>
+      <div class="muted" style=${{ fontSize: '12px' }}>${ci === 0 ? 'Starting balance' : 'After trade ' + cur.n + ' · ' + cur.label}</div>
+    </div>
+    <svg ref=${ref} viewBox=${'0 0 ' + W + ' ' + H} style=${{ width: '100%', height: 'auto', display: 'block', touchAction: 'pan-y' }}
+      onPointerMove=${onMove} onPointerLeave=${() => setHi(null)} role="img" aria-label="Equity curve">
+      ${ticks.map((t, i) => html`<g key=${i}><line class="eq-grid" x1=${L} x2=${W - R} y1=${ys(t)} y2=${ys(t)}></line><text class="eq-ax" x=${L - 8} y=${ys(t) + 4} text-anchor="end">${'$' + Math.round(t).toLocaleString('en-US')}</text></g>`)}
+      <line class="eq-base" x1=${L} x2=${W - R} y1=${ys(points[0].v)} y2=${ys(points[0].v)}></line>
+      <path class="eq-area" d=${area}></path>
+      <path class="eq-line" d=${line}></path>
+      <text class="eq-ax" x=${L} y=${H - 8}>${points[1] ? 'First trade' : ''}</text>
+      <text class="eq-ax" x=${W - R} y=${H - 8} text-anchor="end">${'Trade ' + (points.length - 1)}</text>
+      <circle class="eq-dot" cx=${xs(ci)} cy=${ys(cur.v)} r="5"></circle>
+    </svg>
+  </div>`;
+}
+
+/* ---------- Dashboard ---------- */
+function Dashboard({ trades, settings, st, go, clearSamples, hasSamples }) {
+  if (!trades.length) {
+    return html`<div class="panel empty"><div style=${{ marginBottom: '12px' }}>Your journal is empty.</div><button class="btn primary" onClick=${() => go('log')}><${Icon} n="plus" />Log your first trade</button></div>`;
+  }
+  return html`<div class="flex flex-col gap-4">
+    ${hasSamples && html`<div class="banner"><span>You are looking at <b>example trades</b>. Clear them when you are ready to start your own journal.</span><button class="btn sm" onClick=${clearSamples}>Clear examples</button></div>`}
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <${Tile} k="Net P&L" v=${money(st.net, true)} tone=${sgn(st.net)} s=${st.n + ' closed' + (st.open ? ' · ' + st.open + ' open' : '')} />
+      <${Tile} k="Win rate" v=${st.winRate == null ? '—' : fx(st.winRate, 1) + '%'} s=${st.n ? st.closed.filter(x => x.c.net > 0).length + ' wins · ' + st.closed.filter(x => x.c.net < 0).length + ' losses' : 'No closed trades'} />
+      <${Tile} k="Profit factor" v=${st.pf == null ? '—' : (st.pf === Infinity ? '∞' : fx(st.pf))} s="Gross win ÷ gross loss" />
+      <${Tile} k="Avg R multiple" v=${st.avgR == null ? '—' : fx(st.avgR) + 'R'} tone=${st.avgR == null ? '' : sgn(st.avgR)} s="Needs a stop loss on each trade" />
+    </div>
+    <div class="panel">
+      <h2>Equity curve</h2>
+      <div class="sub">Balance after each closed trade, starting from ${money(settings.balance)}. Drag across it to read a point.</div>
+      <${EquityChart} points=${st.equity} />
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="panel">
+        <h2>Performance</h2>
+        <div class="sub">All closed XAUUSD trades</div>
+        <${StatRow} k="Average win" v=${money(st.avgWin)} tone="pos" />
+        <${StatRow} k="Average loss" v=${money(st.avgLoss)} tone="neg" />
+        <${StatRow} k="Expectancy per trade" v=${money(st.expectancy, true)} tone=${sgn(st.expectancy)} />
+        <${StatRow} k="Total pips" v=${(st.pips > 0 ? '+' : '') + fx(st.pips, 1)} tone=${sgn(st.pips)} />
+        <${StatRow} k="Best trade" v=${money(st.best, true)} tone="pos" />
+        <${StatRow} k="Worst trade" v=${money(st.worst, true)} tone="neg" />
+        <${StatRow} k="Max drawdown" v=${money(-st.maxDD) + ' (' + fx(st.maxDDPct, 1) + '%)'} tone=${st.maxDD > 0 ? 'neg' : ''} />
+        <${StatRow} k="Longest win / loss streak" v=${st.bestW + ' / ' + st.bestL} />
+      </div>
+      <div class="flex flex-col gap-4 min-w-0">
+        <div class="panel">
+          <h2>By session</h2>
+          <div class="sub">Sessions use UTC hours: Asia 21:00–07:00, London 07:00–12:00, Overlap 12:00–16:00, New York 16:00–21:00.</div>
+          <${Bars} rows=${st.bySession} />
+        </div>
+        <div class="panel">
+          <h2>By weekday</h2>
+          <div class="sub">Net P&L by the day you opened the trade</div>
+          <${Bars} rows=${st.byDay} />
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------- Journal ---------- */
+function Journal({ trades, settings, onEdit, onDelete, go, clearSamples, hasSamples }) {
+  const [res, setRes] = useState('all');
+  const [ses, setSes] = useState('all');
+  const [dir, setDir] = useState('all');
+  const [q, setQ] = useState('');
+  const [confirm, setConfirm] = useState(null);
+  const rows = useMemo(() => trades.map(t => ({ t, c: calc(t, settings) }))
+    .filter(({ t, c }) => {
+      if (res === 'win' && !(c.net > 0)) return false;
+      if (res === 'loss' && !(c.net < 0)) return false;
+      if (res === 'open' && !c.open) return false;
+      if (ses !== 'all' && t.session !== ses) return false;
+      if (dir !== 'all' && t.dir !== dir) return false;
+      if (q && !((t.setup || '') + ' ' + (t.notes || '') + ' ' + (t.mood || '')).toLowerCase().includes(q.toLowerCase())) return false;
+      return true;
+    }).sort((a, b) => new Date(b.t.openedAt) - new Date(a.t.openedAt)), [trades, settings, res, ses, dir, q]);
+  return html`<div class="flex flex-col gap-4">
+    ${hasSamples && html`<div class="banner"><span>Rows marked <b>example</b> are sample trades.</span><button class="btn sm" onClick=${clearSamples}>Clear examples</button></div>`}
+    <div class="panel">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <${Field} label="Result" id="f-res"><select id="f-res" class="inp" value=${res} onChange=${e => setRes(e.target.value)}><option value="all">All</option><option value="win">Wins</option><option value="loss">Losses</option><option value="open">Open</option></select><//>
+        <${Field} label="Session" id="f-ses"><select id="f-ses" class="inp" value=${ses} onChange=${e => setSes(e.target.value)}><option value="all">All</option>${SESSIONS.map(s => html`<option key=${s} value=${s}>${s}</option>`)}</select><//>
+        <${Field} label="Side" id="f-dir"><select id="f-dir" class="inp" value=${dir} onChange=${e => setDir(e.target.value)}><option value="all">Buy and sell</option><option value="buy">Buy</option><option value="sell">Sell</option></select><//>
+        <div class="col-span-2 min-w-0"><${Field} label="Search setup, mood or notes" id="f-q"><input id="f-q" class="inp" value=${q} onInput=${e => setQ(e.target.value)} placeholder="e.g. breakout" /><//></div>
+      </div>
+    </div>
+    ${rows.length === 0 ? html`<div class="panel empty"><div style=${{ marginBottom: '12px' }}>${trades.length ? 'No trades match these filters.' : 'No trades yet.'}</div><button class="btn primary" onClick=${() => go('log')}><${Icon} n="plus" />Log a trade</button></div>` : html`
+    <div class="tblwrap"><table class="tbl">
+      <thead><tr><th>Opened</th><th>Side</th><th>Session</th><th class="r">Entry</th><th class="r">Exit</th><th class="r">Lots</th><th class="r">Pips</th><th class="r">R</th><th class="r">Net P&L</th><th>Setup</th><th></th></tr></thead>
+      <tbody>${rows.map(({ t, c }) => html`<tr key=${t.id}>
+        <td>${fmtDate(t.openedAt)}${t.sample && html` <span class="pill tag">example</span>`}</td>
+        <td><span class=${'pill ' + (t.dir === 'buy' ? 'win' : 'loss')}>${t.dir === 'buy' ? 'BUY' : 'SELL'}</span></td>
+        <td>${t.session}</td>
+        <td class="num">${fx(t.entry)}</td>
+        <td class="num">${t.exit == null ? html`<span class="pill open">Open</span>` : fx(t.exit)}</td>
+        <td class="num">${fx(t.lots)}</td>
+        <td class=${'num ' + sgn(c.pips)}>${c.open ? '—' : (c.pips > 0 ? '+' : '') + fx(c.pips, 1)}</td>
+        <td class=${'num ' + sgn(c.r)}>${c.open || c.r == null ? '—' : fx(c.r) + 'R'}</td>
+        <td class=${'num ' + sgn(c.net)}>${c.open ? '—' : money(c.net, true)}</td>
+        <td>${t.setup ? html`<span class="pill tag">${t.setup}</span>` : ''}</td>
+        <td class="r">${confirm === t.id
+          ? html`<span class="muted" style=${{ marginRight: '6px' }}>Delete?</span><button class="btn sm danger" onClick=${() => { onDelete(t.id); setConfirm(null); }}>Delete</button> <button class="btn sm" onClick=${() => setConfirm(null)}>Keep</button>`
+          : html`<button class="icon-btn" title="Edit trade" aria-label="Edit trade" onClick=${() => onEdit(t)}><${Icon} n="pencil" /></button><button class="icon-btn" title="Delete trade" aria-label="Delete trade" onClick=${() => setConfirm(t.id)}><${Icon} n="trash" /></button>`}</td>
+      </tr>`)}</tbody>
+    </table></div>
+    <div class="muted" style=${{ fontSize: '12px' }}>${rows.length} of ${trades.length} trades shown.</div>`}
+  </div>`;
+}
+
+/* ---------- Log / edit form ---------- */
+const blank = () => ({ openedAt: '', dir: 'buy', session: 'auto', entry: '', sl: '', tp: '', exit: '', lots: '', fees: '', setup: '', mood: '', notes: '' });
+function fromTrade(t) {
+  const s = (v) => v == null ? '' : String(v);
+  return { openedAt: toLocalInput(t.openedAt), dir: t.dir, session: t.session, entry: s(t.entry), sl: s(t.sl), tp: s(t.tp), exit: s(t.exit), lots: s(t.lots), fees: s(t.fees), setup: t.setup || '', mood: t.mood || '', notes: t.notes || '' };
+}
+
+function TradeForm({ initial, editing, settings, onSave, onCancel }) {
+  const [f, setF] = useState(initial);
+  const [err, setErr] = useState('');
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const p = { entry: num(f.entry), sl: num(f.sl), tp: num(f.tp), exit: num(f.exit), lots: num(f.lots), fees: num(f.fees) || 0 };
+  const live = p.entry > 0 && p.lots > 0 ? calc({ dir: f.dir, entry: p.entry, sl: p.sl, tp: p.tp, exit: p.exit, lots: p.lots, fees: p.fees }, settings) : null;
+
+  const submit = (e) => {
+    e.preventDefault();
+    if (!(p.entry > 0)) return setErr('Enter the entry price.');
+    if (!(p.lots > 0)) return setErr('Enter the lot size, for example 0.10.');
+    if (p.sl != null) {
+      if (f.dir === 'buy' && p.sl >= p.entry) return setErr('For a buy, the stop loss must be below the entry.');
+      if (f.dir === 'sell' && p.sl <= p.entry) return setErr('For a sell, the stop loss must be above the entry.');
+    }
+    if (p.tp != null) {
+      if (f.dir === 'buy' && p.tp <= p.entry) return setErr('For a buy, the take profit must be above the entry.');
+      if (f.dir === 'sell' && p.tp >= p.entry) return setErr('For a sell, the take profit must be below the entry.');
+    }
+    setErr('');
+    const openedAt = f.openedAt ? new Date(f.openedAt).toISOString() : new Date().toISOString();
+    onSave({
+      openedAt, dir: f.dir, session: f.session === 'auto' ? sessionOf(openedAt) : f.session,
+      entry: p.entry, sl: p.sl, tp: p.tp, exit: p.exit, lots: p.lots, fees: p.fees,
+      setup: f.setup.trim(), mood: f.mood, notes: f.notes.trim()
+    });
+  };
+
+  return html`<form class="panel" onSubmit=${submit} noValidate>
+    <h2>${editing ? 'Edit trade' : 'Log a trade'}</h2>
+    <div class="sub">Leave exit empty for a trade that is still open. Prices are XAUUSD quotes, lots are standard lots (1 lot = ${settings.contract} oz).</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <span class="lbl">Side</span>
+        <div class="seg">
+          <button type="button" class=${'buy ' + (f.dir === 'buy' ? 'on' : '')} onClick=${() => setF({ ...f, dir: 'buy' })}><${Icon} n="up" />Buy</button>
+          <button type="button" class=${'sell ' + (f.dir === 'sell' ? 'on' : '')} onClick=${() => setF({ ...f, dir: 'sell' })}><${Icon} n="down" />Sell</button>
+        </div>
+      </div>
+      <${Field} label="Opened at" id="t-time" hint=${editing ? 'Local time of your device.' : 'Leave blank to use the moment you save.'}>
+        <input id="t-time" type="datetime-local" class="inp" value=${f.openedAt} onInput=${set('openedAt')} />
+      <//>
+      <${Field} label="Entry price" id="t-entry"><input id="t-entry" class="inp mono" type="number" step="any" inputMode="decimal" value=${f.entry} onInput=${set('entry')} placeholder="4176.20" /><//>
+      <${Field} label="Lot size" id="t-lots"><input id="t-lots" class="inp mono" type="number" step="0.01" inputMode="decimal" value=${f.lots} onInput=${set('lots')} placeholder="0.30" /><//>
+      <${Field} label="Stop loss" id="t-sl" hint="Needed for R multiple"><input id="t-sl" class="inp mono" type="number" step="any" inputMode="decimal" value=${f.sl} onInput=${set('sl')} placeholder="4169.20" /><//>
+      <${Field} label="Take profit" id="t-tp"><input id="t-tp" class="inp mono" type="number" step="any" inputMode="decimal" value=${f.tp} onInput=${set('tp')} placeholder="4195.00" /><//>
+      <${Field} label="Exit price" id="t-exit" hint="Empty = open trade"><input id="t-exit" class="inp mono" type="number" step="any" inputMode="decimal" value=${f.exit} onInput=${set('exit')} placeholder="4190.40" /><//>
+      <${Field} label="Commission and swap ($)" id="t-fees" hint="Total cost. Use a negative number for a swap credit."><input id="t-fees" class="inp mono" type="number" step="any" inputMode="decimal" value=${f.fees} onInput=${set('fees')} placeholder="2.10" /><//>
+      <${Field} label="Session" id="t-ses" hint="Auto picks it from the open time (UTC)">
+        <select id="t-ses" class="inp" value=${f.session} onChange=${set('session')}><option value="auto">Auto-detect</option>${SESSIONS.map(s => html`<option key=${s} value=${s}>${s === 'Overlap' ? 'Overlap (London and New York)' : s}</option>`)}</select>
+      <//>
+      <${Field} label="Setup" id="t-setup">
+        <input id="t-setup" class="inp" list="setup-list" value=${f.setup} onInput=${set('setup')} placeholder="Breakout retest" />
+        <datalist id="setup-list">${SETUPS.map(s => html`<option key=${s} value=${s}></option>`)}</datalist>
+      <//>
+      <${Field} label="State of mind" id="t-mood">
+        <select id="t-mood" class="inp" value=${f.mood} onChange=${set('mood')}><option value="">Not noted</option>${MOODS.map(s => html`<option key=${s} value=${s}>${s}</option>`)}</select>
+      <//>
+      <div class="md:col-span-2"><${Field} label="Notes" id="t-notes"><textarea id="t-notes" class="inp" value=${f.notes} onInput=${set('notes')} placeholder="What was the plan, and did you follow it?"></textarea><//></div>
+    </div>
+    ${live && html`<div class="preview" style=${{ marginTop: '14px' }}>
+      <div><div class="k">Risk</div><div class="v">${live.riskUsd == null ? '—' : money(live.riskUsd)}</div></div>
+      <div><div class="k">Planned R:R</div><div class="v">${live.plannedRR == null ? '—' : '1 : ' + fx(live.plannedRR)}</div></div>
+      <div><div class="k">Pips</div><div class=${'v ' + sgn(live.pips)}>${live.open ? '—' : (live.pips > 0 ? '+' : '') + fx(live.pips, 1)}</div></div>
+      <div><div class="k">Realised R</div><div class=${'v ' + sgn(live.r)}>${live.open || live.r == null ? '—' : fx(live.r) + 'R'}</div></div>
+      <div><div class="k">Net P&L</div><div class=${'v ' + sgn(live.net)}>${live.open ? 'Open' : money(live.net, true)}</div></div>
+    </div>`}
+    ${err && html`<div class="err" role="alert">${err}</div>`}
+    <div class="flex flex-wrap gap-2" style=${{ marginTop: '16px' }}>
+      <button type="submit" class="btn primary"><${Icon} n="check" />${editing ? 'Save changes' : 'Save trade'}</button>
+      ${editing && html`<button type="button" class="btn" onClick=${onCancel}><${Icon} n="x" />Cancel</button>`}
+    </div>
+  </form>`;
+}
+
+/* ---------- Risk calculator ---------- */
+function Calculator({ balance, settings, onUse }) {
+  const [bal, setBal] = useState(String(Math.round(balance)));
+  const [risk, setRisk] = useState(String(settings.riskPct));
+  const [entry, setEntry] = useState('4176.20');
+  const [sl, setSl] = useState('4169.20');
+  const [lev, setLev] = useState(String(settings.leverage));
+  const b = num(bal), rp = num(risk), e = num(entry), s = num(sl), lv = num(lev);
+  const ok = b > 0 && rp > 0 && e > 0 && s > 0 && e !== s;
+  let out = null;
+  if (ok) {
+    const dist = Math.abs(e - s), dir = s < e ? 'buy' : 'sell';
+    const riskUsd = b * rp / 100;
+    const lots = Math.floor(riskUsd / (dist * settings.contract) * 100) / 100;
+    const actual = lots * dist * settings.contract;
+    out = {
+      dist, dir, riskUsd, lots, actual, pips: dist / settings.pipSize,
+      margin: lv > 0 ? lots * settings.contract * e / lv : null,
+      targets: [1, 1.5, 2, 3].map(r => ({ r, price: dir === 'buy' ? e + dist * r : e - dist * r, profit: actual * r }))
+    };
+  }
+  return html`<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="panel">
+      <h2>Position size</h2>
+      <div class="sub">Entry and stop loss are example values. Replace them with your setup.</div>
+      <div class="grid grid-cols-2 gap-4">
+        <${Field} label="Account balance ($)" id="c-bal"><input id="c-bal" class="inp mono" type="number" step="any" inputMode="decimal" value=${bal} onInput=${e => setBal(e.target.value)} /><//>
+        <${Field} label="Risk per trade (%)" id="c-risk"><input id="c-risk" class="inp mono" type="number" step="any" inputMode="decimal" value=${risk} onInput=${e => setRisk(e.target.value)} /><//>
+        <${Field} label="Entry price" id="c-entry"><input id="c-entry" class="inp mono" type="number" step="any" inputMode="decimal" value=${entry} onInput=${e => setEntry(e.target.value)} /><//>
+        <${Field} label="Stop loss" id="c-sl"><input id="c-sl" class="inp mono" type="number" step="any" inputMode="decimal" value=${sl} onInput=${e => setSl(e.target.value)} /><//>
+        <${Field} label="Leverage (1 : x)" id="c-lev"><input id="c-lev" class="inp mono" type="number" step="any" inputMode="decimal" value=${lev} onInput=${e => setLev(e.target.value)} /><//>
+      </div>
+      ${!ok && html`<div class="err">Enter a balance, a risk percentage, and two different prices.</div>`}
+    </div>
+    <div class="panel">
+      <h2>Result</h2>
+      ${out ? html`
+        <div class="sub">${out.dir === 'buy' ? 'Buy' : 'Sell'} setup, stop ${fx(out.dist)} dollars (${fx(out.pips, 0)} pips) away.</div>
+        <div class="tile" style=${{ marginBottom: '12px' }}><div class="eyebrow">Lot size</div><div class="v" style=${{ fontSize: '30px' }}>${fx(out.lots)}</div><div class="s">${out.lots <= 0 ? 'Stop is too wide for this risk. Lower the stop distance or raise risk.' : 'Rounded down to 0.01'}</div></div>
+        <${StatRow} k="Money at risk (target)" v=${money(out.riskUsd)} />
+        <${StatRow} k="Money at risk (at this lot)" v=${money(out.actual)} tone="neg" />
+        <${StatRow} k="Margin required" v=${out.margin == null ? '—' : money(out.margin)} />
+        <div class="eyebrow" style=${{ margin: '14px 0 4px' }}>Take-profit levels</div>
+        ${out.targets.map(t => html`<${StatRow} key=${t.r} k=${fx(t.r, 1) + 'R at ' + fx(t.price)} v=${money(t.profit, true)} tone="pos" />`)}
+        <button class="btn primary" style=${{ marginTop: '14px' }} disabled=${out.lots <= 0}
+          onClick=${() => onUse({ dir: out.dir, entry: String(e), sl: String(s), tp: out.targets[2].price.toFixed(2), lots: String(out.lots) })}><${Icon} n="plus" />Use in a new trade (2R target)</button>`
+      : html`<div class="empty">Fill in the form to see lot size, risk and targets.</div>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- Setup & data ---------- */
+function csvOf(trades, s) {
+  const q = (v) => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ['opened_at_utc', 'side', 'session', 'lots', 'entry', 'sl', 'tp', 'exit', 'fees', 'pips', 'gross_pl', 'net_pl', 'r_multiple', 'setup', 'mood', 'notes'];
+  const rows = trades.slice().sort((a, b) => new Date(a.openedAt) - new Date(b.openedAt)).map(t => {
+    const c = calc(t, s);
+    return [t.openedAt, t.dir, t.session, t.lots, t.entry, t.sl, t.tp, t.exit, t.fees, c.open ? '' : c.pips.toFixed(1), c.open ? '' : c.gross.toFixed(2), c.open ? '' : c.net.toFixed(2), c.r == null ? '' : c.r.toFixed(2), t.setup, t.mood, t.notes].map(q).join(',');
+  });
+  return [head.join(',')].concat(rows).join('\n');
+}
+
+function SetupData({ trades, settings, setSettings, replaceTrades, mergeTrades, resetAll, toast }) {
+  const [view, setView] = useState('');
+  const [imp, setImp] = useState('');
+  const [msg, setMsg] = useState('');
+  const [sure, setSure] = useState(false);
+  const taRef = useRef(null);
+  const upd = (k) => (e) => { const v = num(e.target.value); setSettings({ ...settings, [k]: v == null ? '' : v }); };
+  const text = view === 'csv' ? csvOf(trades, settings) : view === 'json' ? JSON.stringify({ version: 1, settings, trades }, null, 2) : '';
+  const copy = () => {
+    const done = () => toast('Copied to clipboard');
+    const fallback = () => { if (taRef.current) { taRef.current.focus(); taRef.current.select(); } toast('Select all and copy manually'); };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  };
+  const parse = () => {
+    try {
+      const d = JSON.parse(imp);
+      const arr = Array.isArray(d) ? d : d.trades;
+      if (!Array.isArray(arr)) throw new Error('no trades');
+      const clean = arr.filter(t => t && (t.dir === 'buy' || t.dir === 'sell') && Number(t.entry) > 0 && Number(t.lots) > 0 && t.openedAt && !isNaN(new Date(t.openedAt)))
+        .map((t, i) => ({ id: 'i' + Date.now() + '-' + i, openedAt: new Date(t.openedAt).toISOString(), dir: t.dir, session: t.session || sessionOf(t.openedAt), entry: Number(t.entry), sl: t.sl == null || t.sl === '' ? null : Number(t.sl), tp: t.tp == null || t.tp === '' ? null : Number(t.tp), exit: t.exit == null || t.exit === '' ? null : Number(t.exit), lots: Number(t.lots), fees: Number(t.fees) || 0, setup: t.setup || '', mood: t.mood || '', notes: t.notes || '' }));
+      if (!clean.length) throw new Error('empty');
+      setMsg('');
+      return { clean, settings: Array.isArray(d) ? null : d.settings };
+    } catch (e) { setMsg('That is not a valid JSON backup from this journal.'); return null; }
+  };
+  return html`<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="panel">
+      <h2>Account and contract</h2>
+      <div class="sub">These numbers drive every P&L, pip and lot calculation.</div>
+      <div class="grid grid-cols-2 gap-4">
+        <${Field} label="Starting balance ($)" id="s-bal"><input id="s-bal" class="inp mono" type="number" step="any" inputMode="decimal" value=${settings.balance} onInput=${upd('balance')} /><//>
+        <${Field} label="Default risk (%)" id="s-risk"><input id="s-risk" class="inp mono" type="number" step="any" inputMode="decimal" value=${settings.riskPct} onInput=${upd('riskPct')} /><//>
+        <${Field} label="Pip size ($)" id="s-pip" hint="0.10 for most brokers. Use 0.01 if you count points."><input id="s-pip" class="inp mono" type="number" step="any" inputMode="decimal" value=${settings.pipSize} onInput=${upd('pipSize')} /><//>
+        <${Field} label="Contract size (oz per lot)" id="s-con" hint="100 oz on standard XAUUSD"><input id="s-con" class="inp mono" type="number" step="any" inputMode="decimal" value=${settings.contract} onInput=${upd('contract')} /><//>
+        <${Field} label="Leverage (1 : x)" id="s-lev"><input id="s-lev" class="inp mono" type="number" step="any" inputMode="decimal" value=${settings.leverage} onInput=${upd('leverage')} /><//>
+      </div>
+      <div class="hint" style=${{ marginTop: '12px' }}>Everything is stored in this browser only. Clearing site data removes it, so copy a backup now and then.</div>
+    </div>
+    <div class="panel">
+      <h2>Export and backup</h2>
+      <div class="sub">Browsers block downloads from this page, so the data opens as text you can copy into a file.</div>
+      <div class="flex flex-wrap gap-2">
+        <button class="btn" onClick=${() => setView(view === 'csv' ? '' : 'csv')}><${Icon} n="download" />CSV for Excel</button>
+        <button class="btn" onClick=${() => setView(view === 'json' ? '' : 'json')}><${Icon} n="download" />JSON backup</button>
+      </div>
+      ${view && html`<div style=${{ marginTop: '12px' }}>
+        <label class="lbl" for="x-text">${view === 'csv' ? 'CSV: paste into a .csv file or a spreadsheet' : 'JSON backup: keep it somewhere safe'}</label>
+        <textarea id="x-text" ref=${taRef} class="inp mono" readOnly value=${text} style=${{ minHeight: '150px', fontSize: '12px' }} onFocus=${e => e.target.select()}></textarea>
+        <button class="btn sm" style=${{ marginTop: '8px' }} onClick=${copy}><${Icon} n="copy" />Copy</button>
+      </div>`}
+      <div style=${{ marginTop: '18px' }}>
+        <label class="lbl" for="i-text">Restore from a JSON backup</label>
+        <textarea id="i-text" class="inp mono" value=${imp} onInput=${e => setImp(e.target.value)} placeholder="Paste a JSON backup here" style=${{ fontSize: '12px' }}></textarea>
+        ${msg && html`<div class="err" role="alert">${msg}</div>`}
+        <div class="flex flex-wrap gap-2" style=${{ marginTop: '8px' }}>
+          <button class="btn sm" disabled=${!imp.trim()} onClick=${() => { const r = parse(); if (r) { mergeTrades(r.clean); setImp(''); } }}><${Icon} n="upload" />Add to journal</button>
+          <button class="btn sm danger" disabled=${!imp.trim()} onClick=${() => { const r = parse(); if (r) { replaceTrades(r.clean, r.settings); setImp(''); } }}>Replace journal</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel md:col-span-2">
+      <h2>Reset</h2>
+      <div class="sub">Deletes every trade and setting stored in this browser.</div>
+      ${sure ? html`<div class="flex flex-wrap items-center gap-2"><span>Delete all ${trades.length} trades?</span><button class="btn danger" onClick=${() => { resetAll(); setSure(false); }}>Yes, delete everything</button><button class="btn" onClick=${() => setSure(false)}>Cancel</button></div>`
+        : html`<button class="btn danger" onClick=${() => setSure(true)}><${Icon} n="trash" />Delete all data</button>`}
+    </div>
+  </div>`;
+}
+
+/* ---------- App ---------- */
+function App() {
+  const init = useMemo(load, []);
+  const [trades, setTrades] = useState(init.trades);
+  const [settings, setSettingsRaw] = useState(init.settings);
+  const [hash, setHash] = useState(() => location.hash.slice(1));
+  const [editing, setEditing] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [formKey, setFormKey] = useState(0);
+  const [msg, setMsg] = useState('');
+  const tab = TABS.some(t => t[0] === hash) ? hash : 'dashboard';
+
+  useEffect(() => { const f = () => setHash(location.hash.slice(1)); window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
+  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify({ trades, settings })); } catch (e) {} }, [trades, settings]);
+  useEffect(() => { if (!msg) return; const id = setTimeout(() => setMsg(''), 2200); return () => clearTimeout(id); }, [msg]);
+
+  const eff = useMemo(() => ({
+    ...settings,
+    balance: Number(settings.balance) || 0,
+    pipSize: Number(settings.pipSize) > 0 ? Number(settings.pipSize) : 0.1,
+    contract: Number(settings.contract) > 0 ? Number(settings.contract) : 100,
+    riskPct: Number(settings.riskPct) || 1,
+    leverage: Number(settings.leverage) || 100
+  }), [settings]);
+  const st = useMemo(() => computeStats(trades, eff), [trades, eff]);
+  const hasSamples = trades.some(t => t.sample);
+
+  const go = (t) => { location.hash = t; setHash(t); window.scrollTo(0, 0); };
+  const toast = (m) => setMsg(m);
+  const save = (data) => {
+    if (editing) {
+      setTrades(trades.map(t => t.id === editing.id ? { ...t, ...data, sample: false } : t));
+      toast('Trade updated');
+    } else {
+      setTrades([...trades, { id: 't' + Date.now(), ...data }]);
+      toast('Trade saved');
+    }
+    setEditing(null); setDraft(null); setFormKey(k => k + 1); go('journal');
+  };
+  const startEdit = (t) => { setEditing(t); setDraft(null); setFormKey(k => k + 1); go('log'); };
+  const useCalc = (d) => { setEditing(null); setDraft({ ...blank(), ...d }); setFormKey(k => k + 1); go('log'); };
+  const cancelEdit = () => { setEditing(null); setDraft(null); setFormKey(k => k + 1); go('journal'); };
+  const goTab = (t) => { if (t === 'log' && tab !== 'log') { setEditing(null); setDraft(null); setFormKey(k => k + 1); } go(t); };
+
+  const initial = editing ? fromTrade(editing) : (draft || blank());
+  const live = st.balance;
+
+  return html`<div>
+    <header class="top">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="20" width="30" height="10" rx="2" fill="var(--accent)" opacity=".55"></rect><rect x="6" y="11" width="22" height="10" rx="2" fill="var(--accent)" opacity=".8"></rect><rect x="10" y="3" width="14" height="9" rx="2" fill="var(--accent)"></rect></svg>
+        <div><h1>XAUUSD Trading Journal</h1><small>Gold trades, risk and results. Saved in this browser.</small></div>
+      </div>
+      <div class="bal"><div class="eyebrow">Current balance</div><div class=${'v ' + (live >= eff.balance ? '' : 'neg')}>${money(live)}</div></div>
+    </header>
+    <nav class="tabs" aria-label="Sections">
+      ${TABS.map(([id, label, ic]) => html`<button key=${id} class="tab" aria-current=${tab === id ? 'page' : undefined} onClick=${() => goTab(id)}><${Icon} n=${ic} />${label}</button>`)}
+    </nav>
+    <main>
+      ${tab === 'dashboard' && html`<${Dashboard} trades=${trades} settings=${eff} st=${st} go=${go} hasSamples=${hasSamples} clearSamples=${() => { setTrades(trades.filter(t => !t.sample)); toast('Examples cleared'); }} />`}
+      ${tab === 'journal' && html`<${Journal} trades=${trades} settings=${eff} go=${go} onEdit=${startEdit} onDelete=${(id) => { setTrades(trades.filter(t => t.id !== id)); toast('Trade deleted'); }} hasSamples=${hasSamples} clearSamples=${() => { setTrades(trades.filter(t => !t.sample)); toast('Examples cleared'); }} />`}
+      ${tab === 'log' && html`<${TradeForm} key=${formKey} initial=${initial} editing=${!!editing} settings=${eff} onSave=${save} onCancel=${cancelEdit} />`}
+      ${tab === 'calculator' && html`<${Calculator} balance=${live} settings=${eff} onUse=${useCalc} />`}
+      ${tab === 'setup' && html`<${SetupData} trades=${trades} settings=${settings}
+        setSettings=${setSettingsRaw} toast=${toast}
+        replaceTrades=${(clean, s) => { setTrades(clean); if (s) setSettingsRaw({ ...DEFAULTS, ...s }); toast('Journal restored'); }}
+        mergeTrades=${(clean) => { setTrades([...trades, ...clean]); toast(clean.length + ' trades added'); }}
+        resetAll=${() => { setTrades([]); setSettingsRaw({ ...DEFAULTS }); toast('All data deleted'); }} />`}
+    </main>
+    ${msg && html`<div class="toast" role="status">${msg}</div>`}
+  </div>`;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+
+</body></html>
